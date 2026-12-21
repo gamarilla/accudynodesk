@@ -2533,7 +2533,29 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// AccuDynoDesk: built-in branding and server, fixed at compile time.
+/// The server values come from the build environment (GitHub secrets
+/// RENDEZVOUS_SERVER, RS_PUB_KEY and optionally RELAY_SERVER); when they are
+/// not set, the client falls back to the normal RustDesk settings.
+pub fn apply_builtin_branding() {
+    *config::APP_NAME.write().unwrap() = "AccuDynoDesk".to_owned();
+    let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
+    for (env_value, option) in [
+        (option_env!("RENDEZVOUS_SERVER"), "custom-rendezvous-server"),
+        (option_env!("RS_PUB_KEY"), "key"),
+        (option_env!("RELAY_SERVER"), "relay-server"),
+    ] {
+        if let Some(v) = env_value {
+            let v = v.trim();
+            if !v.is_empty() {
+                settings.insert(option.to_owned(), v.to_owned());
+            }
+        }
+    }
+}
+
 pub fn load_custom_client() {
+    apply_builtin_branding();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2632,6 +2654,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    apply_builtin_branding();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;
