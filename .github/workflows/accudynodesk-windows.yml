@@ -1,0 +1,18 @@
+name: AccuDynoDesk - Windows build
+
+# Builds only the Windows Flutter client with the built-in server
+# (secrets RENDEZVOUS_SERVER and RS_PUB_KEY, optionally RELAY_SERVER).
+# The result is kept as a workflow artifact for 1 day and is NOT published
+# as a GitHub release. Download it and delete the run's artifacts afterwards.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "accudynodesk"
+      windows-only: true
